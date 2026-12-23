@@ -32,8 +32,8 @@ None of this could be done where the game was built.
       row ([rule](https://support.google.com/googleplay/android-developer/answer/14151465)).
 - [ ] AdMob account, ad units, consent message, `admob.properties` ([BUILD.md](BUILD.md))
 - [ ] Upload key, `keystore.properties`, and a backup of both
-- [ ] Privacy policy: fill in the developer name and date in `PRIVACY_POLICY.md`, run
-      `tools/make_privacy_page.py`, and host `docs/privacy.html` at a public address
+- [ ] Privacy policy: check the date in `PRIVACY_POLICY.md` (after a change, run
+      `tools/make_privacy_page.py`), and host `docs/privacy.html` at a public address
 - [ ] `app-ads.txt` on your website
 
 ## Build and upload

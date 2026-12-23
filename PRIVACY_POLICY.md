@@ -1,10 +1,10 @@
 # Privacy policy for Slabwork
 
-Effective date: **[DATE OF PUBLICATION]**
-Developer: **[YOUR NAME OR COMPANY]** · Contact: chandco.studio@gmail.com
+Effective date: 23 December 2026
+Developer: Chandco Studio · Contact: chandco.studio@gmail.com
 
-*Draft. Fill in the two fields in brackets above, have it reviewed if you can, and host it at a public web
-address before submitting to Google Play.*
+*Draft. Have it reviewed if you can, and host it at a public web address before submitting to Google
+Play. If it goes live on another day, change the date above and run `tools/make_privacy_page.py`.*
 
 ## What the game stores
 
