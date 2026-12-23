@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositories { mavenCentral()
+        google {
+            content {
+                includeGroupByRegex 'com\\.android.*'
+                includeGroupByRegex 'com\\.google.*'
+                includeGroupByRegex 'androidx.*'
+            }
+        } }
+}
+rootProject.name = 'inlay'
+include 'engine', 'core', 'desktop'
+
+// The Android module needs the Android SDK. Engine, renderer and desktop preview do not, so
+// they stay buildable on machines without it.
+def props = new Properties()
+def local = file('local.properties')
+if (local.exists()) local.withInputStream { props.load(it) }
+def sdk = props['sdk.dir'] ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+if (sdk && new File(sdk.toString()).isDirectory()) {
+    include 'android'
+} else {
+    println 'Android SDK not found: skipping :android (set ANDROID_HOME or sdk.dir in local.properties).'
+}

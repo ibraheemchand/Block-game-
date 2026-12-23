@@ -1,0 +1,11 @@
+// Pure Java game rules. No rendering or platform dependency is allowed in this module.
+plugins { id 'java-library' }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test {
+    useJUnitPlatform()
+    testLogging { events 'failed', 'standardOut'; exceptionFormat = 'short' }
+}

@@ -1,0 +1,25 @@
+// Development preview, headless UI tests and store-screenshot capture. Never shipped.
+plugins { id 'application' }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+application { mainClass = 'io.github.ibraheemchand.inlay.desktop.DesktopLauncher' }
+sourceSets.main.resources.srcDir rootProject.file('assets')
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+}
+run { workingDir = rootProject.projectDir }
+tasks.register('look', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.ibraheemchand.inlay.desktop.LookTest'
+    workingDir = rootProject.projectDir
+}
+// Needs a display: xvfb-run -a -s "-screen 0 1600x2600x24" gradle :desktop:uiTest [-Psize=540x960]
+tasks.register('uiTest', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.ibraheemchand.inlay.desktop.UiTest'
+    workingDir = rootProject.projectDir
+    systemProperty 'size', findProperty('size') ?: '540x1170'
+    environment 'NO_AUDIO', '1'
+}
