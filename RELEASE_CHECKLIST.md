@@ -2,6 +2,20 @@
 
 Everything here needs the owner's accounts, money, judgement or phone.
 
+## Where this was left (23 December 2026)
+
+Paused by the owner. Nothing has been uploaded to Google Play yet.
+
+- Done: game built and tested, app ID chosen, upload key created, `slabwork-1.0.0.aab` signed by the owner
+- Next, in this order:
+  1. Put the privacy policy online (GitHub Pages, `/docs` folder)
+  2. Open the Play Console account and pass the identity check
+  3. Ask 15 to 18 people with Android phones to be testers
+  4. Internal test, and check there that a test ad plays
+  5. AdMob account and IDs, then a new build with a higher `slabwork.versionCode`
+- The signed file has test ads: for testing only.
+- The upload key and its password must never be put in this repository. It is public.
+
 ## Decide first
 
 - [ ] **Name.** Checked in December 2026: a Google Play search (US, English) and a web search showed no
