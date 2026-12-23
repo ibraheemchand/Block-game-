@@ -64,5 +64,5 @@ check() {
   echo "$3: ok"
 }
 
-check io.github.ibraheemchand.slabwork.debug "$(find "$DIR" -name '*-debug.apk' | head -1)" debug
-check io.github.ibraheemchand.slabwork "$(find "$DIR" -name '*-testsigned.apk' | head -1)" release
+check com.chandcostudio.slabwork.debug "$(find "$DIR" -name '*-debug.apk' | head -1)" debug
+check com.chandcostudio.slabwork "$(find "$DIR" -name '*-testsigned.apk' | head -1)" release

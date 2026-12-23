@@ -7,7 +7,7 @@ Everything here needs the owner's accounts, money, judgement or phone.
 - [ ] **Name.** Checked in December 2026: a Google Play search (US, English) and a web search showed no
       app or game called "Slabwork". The App Store could not be checked, and this is not a trademark
       search. Look in the App Store and the EUIPO, USPTO and WIPO registers.
-- [ ] **Package identifier.** `io.github.ibraheemchand.slabwork` in `gradle.properties`. Permanent after
+- [ ] **Package identifier.** `com.chandcostudio.slabwork` in `gradle.properties`, chosen by the owner. Permanent after
       the first upload.
 - [ ] **Repository visibility.** This repository is public, so anyone can read the source.
 - [ ] **Is it worth releasing as is?** Read "Commercial outlook" in [PROGRESS.md](PROGRESS.md).
