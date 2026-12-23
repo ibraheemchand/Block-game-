@@ -11,7 +11,7 @@ in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 - Classic, Timed and Daily modes; unfinished games survive a restart
 - Hands guaranteed placeable; daily puzzles guaranteed solvable
 - Interactive tutorial, second chance, mallet
-- Five materials with their own shaders' settings, textures, debris and sounds
+- Five materials with their own shading, textures, debris and sounds
 - Levels, theme unlocks, 18 achievements, daily reward, statistics
 - 21 synthesised sounds including one music loop; haptics through Android's own effects
 - Consent (UMP) and AdMob, on test IDs, with frequency limits and silent failure
@@ -31,12 +31,19 @@ in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 | UI robot, 39 checks at each of 540×1170, 540×960, 810×1080 | Pass, here and on GitHub |
 | Android lint, debug APK, shrunk release APK, release bundle | Build, no lint errors |
 | Native libraries and APK aligned for 16 KB pages | Yes |
-| Android emulator, API 24 and 35 | Running; result to be added |
+| Android emulator, Android 7 (API 24) and 15 (API 35), debug and shrunk release | Pass: start, drag, back, home and return, kill and restart; no crash, no blank screen |
+| Memory on those emulators, release build | 59 MB (Android 7), 82 MB (Android 15) |
+| Cold start on those emulators, release build | 1.1 to 4.0 s. Emulators are not phones; treat as a rough upper hint |
 
 ## Not verified
 
 - **No real phone.** Frame rate, heat, touch feel and vibration are unknown. The 60 FPS target is unmeasured.
 - **Nobody has listened to the sound.**
+- **No ad has ever been seen loading.** In the emulator runs every consent request failed for lack of a
+  connection, and the network did not demonstrably come back afterwards (the ping check read "off"
+  both times). That shows the game runs without ads, not that ads work.
+- The emulator check looks for crashes and blank screens. It does not confirm that the drag placed a piece;
+  the desktop UI robot covers that.
 - Consent form and ads with a real AdMob account.
 
 ## Design decisions that differ from the genre
