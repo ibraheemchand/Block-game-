@@ -1,7 +1,7 @@
 // Development preview, headless UI tests and store-screenshot capture. Never shipped.
 plugins { id 'application' }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-application { mainClass = 'io.github.ibraheemchand.inlay.desktop.DesktopLauncher' }
+application { mainClass = 'io.github.ibraheemchand.slabwork.desktop.DesktopLauncher' }
 sourceSets.main.resources.srcDir rootProject.file('assets')
 dependencies {
     implementation project(':core')
@@ -13,7 +13,7 @@ run { workingDir = rootProject.projectDir }
 // Needs a display: xvfb-run -a -s "-screen 0 1600x2600x24" gradle :desktop:uiTest [-Psize=540x960]
 tasks.register('uiTest', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'io.github.ibraheemchand.inlay.desktop.UiTest'
+    mainClass = 'io.github.ibraheemchand.slabwork.desktop.UiTest'
     workingDir = rootProject.projectDir
     systemProperty 'size', findProperty('size') ?: '540x1170'
     environment 'NO_AUDIO', '1'

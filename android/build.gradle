@@ -16,14 +16,14 @@ def TEST_INTERSTITIAL = 'ca-app-pub-3940256099942544/1033173712'
 def TEST_REWARDED = 'ca-app-pub-3940256099942544/5224354917'
 
 android {
-    namespace = 'io.github.ibraheemchand.inlay.android'
+    namespace = 'io.github.ibraheemchand.slabwork.android'
     compileSdk = 36
     defaultConfig {
-        applicationId = findProperty('inlay.applicationId')
+        applicationId = findProperty('slabwork.applicationId')
         minSdk = 24
         targetSdk = 36
-        versionCode = Integer.parseInt(findProperty('inlay.versionCode'))
-        versionName = findProperty('inlay.versionName')
+        versionCode = Integer.parseInt(findProperty('slabwork.versionCode'))
+        versionName = findProperty('slabwork.versionName')
     }
     buildFeatures { buildConfig = true }
     compileOptions {

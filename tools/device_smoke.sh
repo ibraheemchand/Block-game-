@@ -13,7 +13,7 @@ W=${SIZE%x*}; H=${SIZE#*x}
 
 check() {
   PKG=$1; APK=$2; OUT=device/$3
-  ACT="$PKG/io.github.ibraheemchand.inlay.android.AndroidLauncher"
+  ACT="$PKG/io.github.ibraheemchand.slabwork.android.AndroidLauncher"
   mkdir -p "$OUT"
   echo "== $3: $APK"
   adb install -r "$APK"
@@ -45,5 +45,5 @@ check() {
   echo "$3: ok"
 }
 
-check io.github.ibraheemchand.inlay.debug "$(find "$DIR" -name '*-debug.apk' | head -1)" debug
-check io.github.ibraheemchand.inlay "$(find "$DIR" -name '*-testsigned.apk' | head -1)" release
+check io.github.ibraheemchand.slabwork.debug "$(find "$DIR" -name '*-debug.apk' | head -1)" debug
+check io.github.ibraheemchand.slabwork "$(find "$DIR" -name '*-testsigned.apk' | head -1)" release

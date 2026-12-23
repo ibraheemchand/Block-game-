@@ -2,11 +2,11 @@
 # Builds launcher icons, the Play icon and the feature graphic. Needs xvfb and ImageMagick.
 set -e
 cd "$(dirname "$0")/.."
-gradle -q :desktop:installDist
+./gradlew -q :desktop:installDist
 mkdir -p shots/art store
 for m in icon feature; do
   NO_AUDIO=1 xvfb-run -a -s "-screen 0 2200x1400x24" java -cp "desktop/build/install/desktop/lib/*" \
-    io.github.ibraheemchand.inlay.desktop.Artwork $m
+    io.github.ibraheemchand.slabwork.desktop.Artwork $m
 done
 cd shots/art
 convert background.png foreground.png -composite full.png

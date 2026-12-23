@@ -40,7 +40,7 @@ jobs:
       - run: sh tools/sign_for_testing.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: inlay-android
+          name: slabwork-android
           path: |
             android/build/outputs/apk/**/*.apk
             android/build/outputs/bundle/**/*.aab
@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: inlay-android, path: out }
+        with: { name: slabwork-android, path: out }
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
