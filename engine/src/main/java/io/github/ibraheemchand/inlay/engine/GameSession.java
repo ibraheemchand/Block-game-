@@ -24,7 +24,7 @@ public final class GameSession {
     int perfectClears;
     int gemsTotal;
     boolean revived;
-    int chiselsUsed;
+    int malletsUsed;
     double timeLeft;
     Status status = Status.PLAYING;
 
@@ -159,9 +159,9 @@ public final class GameSession {
         return true;
     }
 
-    // ---- Chisel and second chance -------------------------------------------------------------
+    // ---- Mallet and second chance -------------------------------------------------------------
 
-    public static long chiselMask(int col, int row) {
+    public static long malletMask(int col, int row) {
         long m = 0;
         for (int r = Math.max(0, row - 1); r <= Math.min(Board.SIZE - 1, row + 1); r++) {
             for (int c = Math.max(0, col - 1); c <= Math.min(Board.SIZE - 1, col + 1); c++) m |= Board.bit(c, r);
@@ -169,15 +169,15 @@ public final class GameSession {
         return m;
     }
 
-    public boolean chiselAllowed() {
+    public boolean malletAllowed() {
         return mode == GameMode.CLASSIC && (status == Status.PLAYING || status == Status.STUCK);
     }
 
     /** Removes a 3x3 area. Scores nothing, so it can rescue a run but never inflate it. */
-    public MoveResult chisel(int col, int row) {
-        long mask = chiselMask(col, row) & board.occupied();
-        if (!chiselAllowed() || mask == 0) throw new IllegalStateException("nothing to chisel");
-        chiselsUsed++;
+    public MoveResult mallet(int col, int row) {
+        long mask = malletMask(col, row) & board.occupied();
+        if (!malletAllowed() || mask == 0) throw new IllegalStateException("nothing to mallet");
+        malletsUsed++;
         return remove(mask);
     }
 
@@ -241,7 +241,7 @@ public final class GameSession {
     public int gemsTotal() { return gemsTotal; }
     public int gemsLeft() { return Long.bitCount(board.gems()); }
     public boolean revived() { return revived; }
-    public int chiselsUsed() { return chiselsUsed; }
+    public int malletsUsed() { return malletsUsed; }
     public double timeLeft() { return timeLeft; }
     public Status status() { return status; }
 }

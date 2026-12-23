@@ -45,6 +45,8 @@ public final class InlayGame extends ApplicationAdapter {
     private float stillTime;
     /** Fixed step for scripted captures, 0 for real time. */
     public float fixedStep;
+    /** Scripted runs may skip the picture on frames that nobody looks at. */
+    public boolean skipDrawing;
     /** Overrides today's date in scripted captures. */
     public int fixedDay = Integer.MIN_VALUE;
 
@@ -162,6 +164,7 @@ public final class InlayGame extends ApplicationAdapter {
         }
         scene.update(dt);
         ui.stage.act(dt);
+        if (skipDrawing) return;
         boolean low = lowQuality();
         if (low) beginLow();
         world.beginFrame();

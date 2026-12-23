@@ -8,8 +8,8 @@ import java.util.TreeSet;
 
 /** Everything that outlives a run. Stored on the device only. */
 public final class Profile {
-    public static final int MAX_CHISELS = 9;
-    public static final int LINES_PER_CHISEL = 40;
+    public static final int MAX_MALLETS = 9;
+    public static final int LINES_PER_MALLET = 40;
     public enum Quality { AUTO, HIGH, LOW }
 
     public long xp;
@@ -22,8 +22,8 @@ public final class Profile {
     public int biggestClear;
     public int bestStreak;
     public double playSeconds;
-    public int chisels = 2;
-    int chiselLines;
+    public int mallets = 2;
+    int malletLines;
     final Set<Integer> dailyDone = new TreeSet<>();
     public int bestDailyStreak;
     public int rewardStep;
@@ -40,7 +40,7 @@ public final class Profile {
 
     /** What a finished run changed, for the results screen. */
     public record RunSummary(int xp, int levelBefore, int levelAfter, boolean newBest, long previousBest,
-                             List<Achievement> achievements, List<ThemeId> themes, int chisels) {}
+                             List<Achievement> achievements, List<ThemeId> themes, int mallets) {}
 
     public int level() { return Progression.level(xp); }
     public long best(GameMode m) { return best[m.ordinal()]; }
@@ -54,7 +54,7 @@ public final class Profile {
         int m = g.mode().ordinal();
         int before = level();
         long previous = best[m];
-        int chiselsBefore = chisels;
+        int malletsBefore = mallets;
         boolean newBest = g.score() > previous;
         best[m] = Math.max(previous, g.score());
         games[m]++;
@@ -65,17 +65,17 @@ public final class Profile {
         biggestClear = Math.max(biggestClear, g.biggestClear());
         bestStreak = Math.max(bestStreak, g.bestStreak());
         if (g.status() == GameSession.Status.WON) completeDaily(g.day());
-        chiselLines += g.linesCleared();
-        addChisels(chiselLines / LINES_PER_CHISEL);
-        chiselLines %= LINES_PER_CHISEL;
+        malletLines += g.linesCleared();
+        addMallets(malletLines / LINES_PER_MALLET);
+        malletLines %= LINES_PER_MALLET;
         int gained = Progression.xpForRun(g);
         xp += gained;
         List<Achievement> got = collectAchievements();
         for (Achievement a : got) gained += a.xp;
         int after = level();
-        addChisels(after - before);
+        addMallets(after - before);
         return new RunSummary(gained, before, after, newBest, previous, got, themesBetween(before, after),
-                chisels - chiselsBefore);
+                mallets - malletsBefore);
     }
 
     private List<Achievement> collectAchievements() {
@@ -96,11 +96,11 @@ public final class Profile {
         return out;
     }
 
-    public void addChisels(int n) { chisels = Math.max(chisels, Math.min(MAX_CHISELS, chisels + n)); }
+    public void addMallets(int n) { mallets = Math.max(mallets, Math.min(MAX_MALLETS, mallets + n)); }
 
-    public boolean useChisel() {
-        if (chisels == 0) return false;
-        chisels--;
+    public boolean useMallet() {
+        if (mallets == 0) return false;
+        mallets--;
         return true;
     }
 
@@ -137,9 +137,9 @@ public final class Profile {
         int before = level();
         rewardStep = (rewardStep + 1) % DailyReward.DAYS;
         lastRewardDay = today;
-        addChisels(r.chisels());
+        addMallets(r.mallets());
         xp += r.xp();
-        addChisels(level() - before);
+        addMallets(level() - before);
         return r;
     }
 }

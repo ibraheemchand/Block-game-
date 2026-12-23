@@ -121,7 +121,7 @@ write('gameover', room(mix((0, pluck(523.25)), (.2, pluck(440)), (.42, pluck(349
 write('tick', wood(2.6, .5), .4)
 chip = mix(*[(.05 * i, wood(1.3 + .25 * i, 1) + .5 * marble(.9 + .1 * i)[:len(wood())]) for i in range(3)],
            (.14, click(.4, 1800, 9000, .07) * .5))
-write('chisel', room(chip, .4, .14), .85)
+write('mallet', room(chip, .4, .14), .85)
 
 # Music: 72 s at 60 bpm, built in a circular buffer so that the loop has no seam.
 LEN = 72 * SR

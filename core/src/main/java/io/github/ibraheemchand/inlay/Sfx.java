@@ -21,7 +21,7 @@ public final class Sfx implements Disposable {
 
     Sfx(Profile profile) {
         this.profile = profile;
-        for (String n : new String[]{"pick", "back", "ui", "chime", "perfect", "levelup", "reward", "gameover", "tick", "chisel"}) {
+        for (String n : new String[]{"pick", "back", "ui", "chime", "perfect", "levelup", "reward", "gameover", "tick", "mallet"}) {
             load(n);
         }
     }

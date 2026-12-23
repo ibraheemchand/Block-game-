@@ -252,15 +252,15 @@ class EngineTest {
         assertThrows(IllegalStateException.class, g::revive);
     }
 
-    @Test void chiselFreesAreaAndCanRescue() {
+    @Test void malletFreesAreaAndCanRescue() {
         GameSession g = stuck();
         int score = g.score();
-        g.chisel(4, 4);
+        g.mallet(4, 4);
         assertEquals(GameSession.Status.PLAYING, g.status());
         assertTrue(g.canPlace(0, 3, 3));
         assertEquals(score, g.score());
-        assertEquals(4, Long.bitCount(GameSession.chiselMask(0, 0)));
-        assertThrows(IllegalStateException.class, () -> g.chisel(4, 4));
+        assertEquals(4, Long.bitCount(GameSession.malletMask(0, 0)));
+        assertThrows(IllegalStateException.class, () -> g.mallet(4, 4));
     }
 
     // ---- Timed --------------------------------------------------------------------------------
@@ -278,7 +278,7 @@ class EngineTest {
         assertEquals(1, g.place(1, 7, 0).secondsGained(), 1e-9);
         assertTrue(g.tick(121));
         assertEquals(GameSession.Status.OVER, g.status());
-        assertFalse(g.chiselAllowed());
+        assertFalse(g.malletAllowed());
     }
 
     // ---- Daily --------------------------------------------------------------------------------
@@ -454,13 +454,13 @@ class EngineTest {
         assertEquals(2, p.rewardStep, "a missed week does not reset the cycle");
     }
 
-    @Test void chiselStockIsBounded() {
+    @Test void malletStockIsBounded() {
         Profile p = new Profile();
-        p.addChisels(50);
-        assertEquals(Profile.MAX_CHISELS, p.chisels);
-        while (p.useChisel()) { }
-        assertEquals(0, p.chisels);
-        assertFalse(p.useChisel());
+        p.addMallets(50);
+        assertEquals(Profile.MAX_MALLETS, p.mallets);
+        while (p.useMallet()) { }
+        assertEquals(0, p.mallets);
+        assertFalse(p.useMallet());
     }
 
     // ---- Ads ----------------------------------------------------------------------------------

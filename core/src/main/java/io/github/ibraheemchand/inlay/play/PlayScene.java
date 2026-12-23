@@ -46,8 +46,8 @@ public class PlayScene extends Scene implements BoardView.Listener {
 
     private Label scoreLabel;
     private Label subLabel;
-    private Label chiselCount;
-    private Table chiselButton;
+    private Label malletCount;
+    private Table malletButton;
     private Label hint;
     private Table streakPill;
     private Label streakLabel;
@@ -101,7 +101,7 @@ public class PlayScene extends Scene implements BoardView.Listener {
     /** Fits the heads-up display, the board and the tray into any portrait shape. */
     protected final void frame() {
         float aspect = Gdx.graphics.getHeight() / (float) Gdx.graphics.getWidth();
-        float content = 16.4f;
+        float content = 17f;
         float width = Math.max(9.75f, content / aspect);
         float extra = width * aspect - content;
         float inset = ui.safeTop / ui.width() * width;
@@ -137,17 +137,17 @@ public class PlayScene extends Scene implements BoardView.Listener {
         subLabel.setBounds(140, mid - 124, ui.width() - 280, 54);
         root.addActor(subLabel);
 
-        chiselButton = null;
+        malletButton = null;
         if (session.mode() == GameMode.CLASSIC) {
-            chiselButton = ui.iconButton("chisel", this::toggleChisel);
-            chiselButton.setBounds(ui.width() - (ui.width() - ui.column()) / 2 - 116, topY - 116, 116, 116);
-            root.addActor(chiselButton);
+            malletButton = ui.iconButton("mallet", this::toggleMallet);
+            malletButton.setBounds(ui.width() - (ui.width() - ui.column()) / 2 - 116, topY - 116, 116, 116);
+            root.addActor(malletButton);
             Table badge = new Table();
             badge.setTouchable(Touchable.disabled);
             badge.setBackground(ui.pill(t.accent));
-            chiselCount = ui.label("", Ui.Type.SMALL, t.onAccent);
-            badge.add(chiselCount).padBottom(2);
-            badge.setBounds(chiselButton.getX() + 72, topY - 134, 58, 52);
+            malletCount = ui.label("", Ui.Type.SMALL, t.onAccent);
+            badge.add(malletCount).padBottom(2);
+            badge.setBounds(malletButton.getX() + 72, topY - 134, 58, 52);
             root.addActor(badge);
         }
         timeBar = null;
@@ -186,11 +186,11 @@ public class PlayScene extends Scene implements BoardView.Listener {
             case TIMED -> clock();
             case DAILY -> session.gemsLeft() == 0 ? "All gems free" : session.gemsLeft() + " of " + session.gemsTotal() + " gems left";
         });
-        if (chiselCount != null) {
-            chiselCount.setText(game.profile.chisels);
-            chiselButton.getColor().a = game.profile.chisels > 0 || game.platform.rewardedReady() ? 1 : .45f;
+        if (malletCount != null) {
+            malletCount.setText(game.profile.mallets);
+            malletButton.getColor().a = game.profile.mallets > 0 || game.platform.rewardedReady() ? 1 : .45f;
         }
-        hint.setText(view.chiselMode() ? "Touch the board to remove a 3×3 area" : "");
+        hint.setText(view.malletMode() ? "Touch the board to remove a 3×3 area" : "");
         boolean on = session.streak() >= 2 && session.status() == Status.PLAYING;
         if (on) {
             streakLabel.setText("Streak " + session.streak());
@@ -214,7 +214,9 @@ public class PlayScene extends Scene implements BoardView.Listener {
 
     @Override public void moved(MoveResult r, float x, float y) {
         if (r.lines() > 0) {
-            popup("+" + r.points(), x, y, Ui.Type.TITLE, ui.theme.light ? ui.theme.ink : Color.WHITE, .05f);
+            // Keep clear of the banner in the upper middle of the board.
+            float py = y > .2f && y < 2.4f ? .2f - 1.4f : y;
+            popup("+" + r.points(), x, py, Ui.Type.TITLE, ui.theme.light ? ui.theme.ink : Color.WHITE, .05f);
             String word = r.perfect() ? "Clean slate!" : switch (r.lines()) {
                 case 1 -> r.streak() >= 3 ? "Streak ×" + r.streak() : null;
                 case 2 -> "Double!";
@@ -224,7 +226,7 @@ public class PlayScene extends Scene implements BoardView.Listener {
             };
             if (word != null) banner(word);
             if (r.perfect()) game.sfx.play("perfect");
-            if (r.secondsGained() > 0) popup("+" + Math.round(r.secondsGained()) + " s", 0, BOARD_TOP + .5f, Ui.Type.STRONG, ui.theme.accent, .2f);
+            if (r.secondsGained() >= 1) popup("+" + Math.round(r.secondsGained()) + " s", 3.4f, BOARD_TOP + .45f, Ui.Type.STRONG, ui.theme.accent, .2f);
             streakPill.clearActions();
             streakPill.setScale(1.18f);
             streakPill.addAction(Actions.scaleTo(1, 1, .35f, Interpolation.swingOut));
@@ -237,8 +239,8 @@ public class PlayScene extends Scene implements BoardView.Listener {
         afterMove();
     }
 
-    @Override public void chiselled(MoveResult r) {
-        game.profile.useChisel();
+    @Override public void struck(MoveResult r) {
+        game.profile.useMallet();
         game.saveProfile();
         afterMove();
     }
@@ -283,12 +285,12 @@ public class PlayScene extends Scene implements BoardView.Listener {
         root.addActor(t);
     }
 
-    private void toggleChisel() {
+    private void toggleMallet() {
         if (session.status() != Status.PLAYING || paused) return;
-        if (view.chiselMode()) view.setChiselMode(false);
+        if (view.malletMode()) view.setMalletMode(false);
         else if (session.board().isEmpty()) return;
-        else if (game.profile.chisels > 0) view.setChiselMode(true);
-        else if (game.platform.rewardedReady()) offerChisel();
+        else if (game.profile.mallets > 0) view.setMalletMode(true);
+        else if (game.platform.rewardedReady()) offerMallet();
         refresh();
     }
 
@@ -336,7 +338,7 @@ public class PlayScene extends Scene implements BoardView.Listener {
 
     private void ended() {
         if (session.status() == Status.STUCK) {
-            if (session.mode() == GameMode.CLASSIC && (game.profile.chisels > 0 || session.canRevive() && game.platform.rewardedReady())) {
+            if (session.mode() == GameMode.CLASSIC && (game.profile.mallets > 0 || session.canRevive() && game.platform.rewardedReady())) {
                 offerSecondChance();
             } else {
                 finishRun();
@@ -356,7 +358,7 @@ public class PlayScene extends Scene implements BoardView.Listener {
     // ---- Dialogs ------------------------------------------------------------------------------
 
     @Override public void back() {
-        if (view.chiselMode()) toggleChisel(); else showPause();
+        if (view.malletMode()) toggleMallet(); else showPause();
     }
 
     @Override public void suspend() {
@@ -373,7 +375,7 @@ public class PlayScene extends Scene implements BoardView.Listener {
         if (endIn >= 0) return;
         paused = true;
         view.cancel();
-        view.setChiselMode(false);
+        view.setMalletMode(false);
         refresh();
         Table d = openDialog(this::resumePlay);
         d.add(ui.label("Paused", Ui.Type.TITLE)).padBottom(34).row();
@@ -439,14 +441,14 @@ public class PlayScene extends Scene implements BoardView.Listener {
         game.go(session.mode() == GameMode.DAILY ? new DailyScene(game) : new MenuScene(game, false));
     }
 
-    private void offerChisel() {
+    private void offerMallet() {
         paused = true;
         Table d = openDialog(this::resumePlay);
-        d.add(ui.icon("chisel", 120, ui.theme.accent)).size(120).row();
-        d.add(ui.label("Out of chisels", Ui.Type.TITLE)).padTop(14).row();
+        d.add(ui.icon("mallet", 120, ui.theme.accent)).size(120).row();
+        d.add(ui.label("Out of mallets", Ui.Type.TITLE)).padTop(14).row();
         d.add(center("Watch a short ad for one more, or earn them by clearing lines and levelling up.")).growX().padTop(8).padBottom(34).row();
         d.add(ui.button("Watch ad", "ad", true, () -> rewarded(() -> {
-            game.profile.addChisels(1);
+            game.profile.addMallets(1);
             game.saveProfile();
             game.sfx.play("reward");
             resumePlay();
@@ -471,15 +473,15 @@ public class PlayScene extends Scene implements BoardView.Listener {
         Table d = openDialog(this::finishRun);
         d.add(ui.label("No piece fits", Ui.Type.TITLE)).row();
         d.add(center("The run ends at " + Ui.number(session.score()) + " points unless you make room.")).growX().padTop(8).padBottom(34).row();
-        if (game.profile.chisels > 0) {
-            d.add(ui.button("Use a chisel (" + game.profile.chisels + ")", "chisel", true, () -> {
+        if (game.profile.mallets > 0) {
+            d.add(ui.button("Use a mallet (" + game.profile.mallets + ")", "mallet", true, () -> {
                 resumePlay();
-                view.setChiselMode(true);
+                view.setMalletMode(true);
                 refresh();
             })).growX().height(140).row();
         }
         if (session.canRevive() && game.platform.rewardedReady()) {
-            d.add(ui.button("Second chance", "ad", game.profile.chisels == 0, () -> rewarded(() -> {
+            d.add(ui.button("Second chance", "ad", game.profile.mallets == 0, () -> rewarded(() -> {
                 resumePlay();
                 view.revive(session.revive());
                 persist();
@@ -535,18 +537,20 @@ public class PlayScene extends Scene implements BoardView.Listener {
         Table xp = new Table();
         xp.setBackground(ui.card());
         xp.pad(24, 34, 30, 34);
-        xp.add(ui.label("Level " + summary.levelAfter(), Ui.Type.BODY)).left().expandX();
-        xp.add(ui.label("+" + summary.xp() + " XP", Ui.Type.BODY, t.light ? t.accent : t.accent)).right().row();
+        Table line = new Table();
+        line.add(ui.label("Level " + summary.levelAfter(), Ui.Type.BODY)).left().expandX();
+        line.add(ui.label("+" + summary.xp() + " XP", Ui.Type.BODY, t.accent)).right();
+        xp.add(line).growX().row();
         Ui.Bar bar = ui.bar(0);
         bar.snap(summary.levelAfter() > summary.levelBefore() ? 0
                 : Math.max(0, Progression.xpIntoLevel(p.xp) - summary.xp()) / (float) Progression.xpForNext(p.level()));
         bar.addAction(Actions.delay(.45f, Actions.run(() -> bar.value = Progression.xpIntoLevel(p.xp) / (float) Progression.xpForNext(p.level()))));
-        xp.add(bar).growX().height(18).colspan(2).padTop(14);
+        xp.add(bar).growX().height(18).padTop(14);
         d.add(xp).growX().padTop(26).row();
 
         int shown = 0;
         for (ThemeId id : summary.themes()) if (shown++ < 3) news(d, "palette", Theme.of(id).title + " unlocked");
-        if (summary.chisels() > 0 && shown++ < 3) news(d, "chisel", "+" + summary.chisels() + (summary.chisels() == 1 ? " chisel" : " chisels"));
+        if (summary.mallets() > 0 && shown++ < 3) news(d, "mallet", "+" + summary.mallets() + (summary.mallets() == 1 ? " mallet" : " mallets"));
         for (Achievement a : summary.achievements()) if (shown++ < 3) news(d, "trophy", a.title + ": " + a.detail.toLowerCase(java.util.Locale.ROOT));
 
         boolean dailyDone = session.mode() == GameMode.DAILY && won;

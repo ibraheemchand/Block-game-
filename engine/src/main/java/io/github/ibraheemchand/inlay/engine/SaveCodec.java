@@ -20,7 +20,7 @@ public final class SaveCodec {
                 .put("streak", g.streak).put("since", g.movesSinceClear).put("bestStreak", g.bestStreak)
                 .put("lines", g.linesCleared).put("pieces", g.piecesPlaced).put("biggest", g.biggestClear)
                 .put("perfect", g.perfectClears).put("gemsTotal", g.gemsTotal).put("revived", g.revived)
-                .put("chisels", g.chiselsUsed).put("time", g.timeLeft).put("status", g.status);
+                .put("mallets", g.malletsUsed).put("time", g.timeLeft).put("status", g.status);
         StringBuilder cells = new StringBuilder();
         for (int r = 0; r < Board.SIZE; r++) {
             for (int c = 0; c < Board.SIZE; c++) {
@@ -63,7 +63,7 @@ public final class SaveCodec {
             g.perfectClears = i(m, "perfect");
             g.gemsTotal = i(m, "gemsTotal");
             g.revived = Boolean.parseBoolean(m.get("revived"));
-            g.chiselsUsed = i(m, "chisels");
+            g.malletsUsed = i(m, "mallets");
             g.timeLeft = Double.parseDouble(m.get("time"));
             g.status = GameSession.Status.valueOf(m.get("status"));
             for (int k = 0; k < g.hand.length; k++) {
@@ -84,8 +84,8 @@ public final class SaveCodec {
         Writer w = new Writer();
         w.put("xp", p.xp).put("totalScore", p.totalScore).put("totalLines", p.totalLines)
                 .put("totalPieces", p.totalPieces).put("perfect", p.perfectClears).put("biggest", p.biggestClear)
-                .put("bestStreak", p.bestStreak).put("play", p.playSeconds).put("chisels", p.chisels)
-                .put("chiselLines", p.chiselLines).put("bestDaily", p.bestDailyStreak)
+                .put("bestStreak", p.bestStreak).put("play", p.playSeconds).put("mallets", p.mallets)
+                .put("malletLines", p.malletLines).put("bestDaily", p.bestDailyStreak)
                 .put("rewardStep", p.rewardStep).put("rewardDay", p.lastRewardDay).put("theme", p.theme)
                 .put("tutorial", p.tutorialDone).put("sound", p.sound).put("music", p.music)
                 .put("haptics", p.haptics).put("reduceMotion", p.reduceMotion).put("quality", p.quality);
@@ -109,8 +109,8 @@ public final class SaveCodec {
             p.biggestClear = i(m, "biggest");
             p.bestStreak = i(m, "bestStreak");
             p.playSeconds = Double.parseDouble(m.get("play"));
-            p.chisels = i(m, "chisels");
-            p.chiselLines = i(m, "chiselLines");
+            p.mallets = i(m, "mallets");
+            p.malletLines = i(m, "malletLines");
             p.bestDailyStreak = i(m, "bestDaily");
             p.rewardStep = i(m, "rewardStep");
             p.lastRewardDay = i(m, "rewardDay");

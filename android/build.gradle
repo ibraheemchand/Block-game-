@@ -1,0 +1,106 @@
+plugins { id 'com.android.application' }
+
+// Production values come from two files that are never committed. See BUILD.md.
+def load = { String name ->
+    def p = new Properties()
+    def f = rootProject.file(name)
+    if (f.exists()) f.withInputStream { p.load(it) }
+    p
+}
+def admob = load('admob.properties')
+def signing = load('keystore.properties')
+
+// Google's public test units. They always serve test ads and can never earn money.
+def TEST_APP = 'ca-app-pub-3940256099942544~3347511713'
+def TEST_INTERSTITIAL = 'ca-app-pub-3940256099942544/1033173712'
+def TEST_REWARDED = 'ca-app-pub-3940256099942544/5224354917'
+
+android {
+    namespace = 'io.github.ibraheemchand.inlay.android'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = findProperty('inlay.applicationId')
+        minSdk = 24
+        targetSdk = 36
+        versionCode = Integer.parseInt(findProperty('inlay.versionCode'))
+        versionName = findProperty('inlay.versionName')
+    }
+    buildFeatures { buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets.main {
+        assets.srcDir rootProject.file('assets')
+        jniLibs.srcDir layout.buildDirectory.dir('natives')
+    }
+    signingConfigs {
+        if (signing['storeFile']) {
+            release {
+                storeFile = rootProject.file(signing['storeFile'])
+                storePassword = signing['storePassword']
+                keyAlias = signing['keyAlias']
+                keyPassword = signing['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix = '.debug'
+            manifestPlaceholders = [admobAppId: TEST_APP]
+            buildConfigField 'String', 'AD_INTERSTITIAL', "\"$TEST_INTERSTITIAL\""
+            buildConfigField 'String', 'AD_REWARDED', "\"$TEST_REWARDED\""
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            manifestPlaceholders = [admobAppId: admob['appId'] ?: TEST_APP]
+            buildConfigField 'String', 'AD_INTERSTITIAL', "\"${admob['interstitial'] ?: TEST_INTERSTITIAL}\""
+            buildConfigField 'String', 'AD_REWARDED', "\"${admob['rewarded'] ?: TEST_REWARDED}\""
+            if (signing['storeFile']) signingConfig = signingConfigs.release
+        }
+    }
+    lint {
+        abortOnError = true
+        // The game is portrait only, and tool versions are raised deliberately.
+        disable += ['LockedOrientationActivity', 'DiscouragedApi', 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi']
+    }
+}
+
+configurations { natives }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    implementation "com.google.android.gms:play-services-ads:$adsVersion"
+    implementation "com.google.android.ump:user-messaging-platform:$umpVersion"
+    ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'].each {
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-$it"
+        natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-$it"
+    }
+}
+
+def copyNatives = tasks.register('copyNatives') {
+    def out = layout.buildDirectory.dir('natives')
+    inputs.files(configurations.natives)
+    outputs.dir(out)
+    doLast {
+        configurations.natives.files.each { jar ->
+            def abi = jar.name.substring(jar.name.indexOf('natives-') + 8, jar.name.lastIndexOf('.jar'))
+            copy {
+                from zipTree(jar)
+                into out.get().dir(abi)
+                include '*.so'
+            }
+        }
+    }
+}
+tasks.configureEach { if (name.contains('JniLibFolders') || name.startsWith('lint') || name.contains('Lint')) dependsOn copyNatives }
+
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.path in [':android:bundleRelease', ':android:assembleRelease'] }) {
+        if (!admob['appId']) logger.warn('WARNING: admob.properties is missing. This release uses TEST ads and earns nothing.')
+        if (!signing['storeFile']) logger.warn('WARNING: keystore.properties is missing. This release is unsigned and cannot be uploaded.')
+    }
+}

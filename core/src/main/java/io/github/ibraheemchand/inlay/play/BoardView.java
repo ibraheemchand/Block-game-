@@ -26,7 +26,7 @@ public final class BoardView {
         /** A legal move was made. (x, y) is the board-space centre of the piece. */
         void moved(MoveResult r, float x, float y);
 
-        void chiselled(MoveResult r);
+        void struck(MoveResult r);
     }
 
     private static final int N = Board.SIZE;
@@ -73,8 +73,8 @@ public final class BoardView {
     private float shake;
     public boolean reduceMotion;
     public boolean locked;
-    private boolean chiselMode;
-    private boolean chiselDown;
+    private boolean malletMode;
+    private boolean malletDown;
 
     private final Vector3 v = new Vector3();
     private final Quaternion q = new Quaternion();
@@ -92,7 +92,7 @@ public final class BoardView {
     public void show(GameSession g, boolean dropIn) {
         game = g;
         drag = -1;
-        chiselMode = false;
+        malletMode = false;
         greyWave = -1;
         java.util.Arrays.fill(grey, 0);
         for (int i = 0; i < Board.CELLS; i++) {
@@ -132,16 +132,16 @@ public final class BoardView {
 
     public boolean dragging() { return drag >= 0; }
 
-    public boolean chiselMode() { return chiselMode; }
+    public boolean malletMode() { return malletMode; }
 
-    public void setChiselMode(boolean on) {
-        chiselMode = on;
-        chiselDown = false;
+    public void setMalletMode(boolean on) {
+        malletMode = on;
+        malletDown = false;
     }
 
     /** True while something moves, so the screen has to be redrawn. */
     public boolean busy() {
-        if (drag >= 0 || chiselMode || effects.active() || shake > 0 || greyWave >= 0 && greyWave < 3) return true;
+        if (drag >= 0 || malletMode || effects.active() || shake > 0 || greyWave >= 0 && greyWave < 3) return true;
         for (int i = 0; i < Board.CELLS; i++) {
             if (clearAt[i] >= 0 || flash[i] > .01f || Math.abs(oz[i]) > .004f || Math.abs(vz[i]) > .02f) return true;
         }
@@ -158,10 +158,10 @@ public final class BoardView {
         fingerX = sx;
         fingerY = sy;
         world.unproject(sx, sy, .3f, v);
-        if (chiselMode) {
-            chiselDown = Math.abs(v.x) < 4.6f && Math.abs(v.y) < 4.6f;
-            aimChisel();
-            return chiselDown;
+        if (malletMode) {
+            malletDown = Math.abs(v.x) < 4.6f && Math.abs(v.y) < 4.6f;
+            aimMallet();
+            return malletDown;
         }
         if (game.status() != GameSession.Status.PLAYING || v.y > -4.55f) return false;
         int best = -1;
@@ -186,13 +186,13 @@ public final class BoardView {
     public void move(float sx, float sy) {
         fingerX = sx;
         fingerY = sy;
-        if (chiselMode) aimChisel();
+        if (malletMode) aimMallet();
     }
 
     public void up() {
-        if (chiselMode) {
-            if (chiselDown && valid) strike();
-            chiselDown = false;
+        if (malletMode) {
+            if (malletDown && valid) strike();
+            malletDown = false;
             return;
         }
         if (drag < 0) return;
@@ -210,14 +210,14 @@ public final class BoardView {
     public void cancel() {
         drag = -1;
         preview = 0;
-        chiselDown = false;
+        malletDown = false;
     }
 
-    private void aimChisel() {
+    private void aimMallet() {
         world.unproject(fingerX, fingerY, .3f, v);
         col = MathUtils.clamp(Math.round(v.x + 3.5f), 0, N - 1);
         row = MathUtils.clamp(Math.round(3.5f - v.y), 0, N - 1);
-        valid = (GameSession.chiselMask(col, row) & game.board().occupied()) != 0;
+        valid = (GameSession.malletMask(col, row) & game.board().occupied()) != 0;
     }
 
     /** Finds the legal placement closest to where the held piece appears to be. */
@@ -334,14 +334,14 @@ public final class BoardView {
     }
 
     private void strike() {
-        MoveResult r = game.chisel(col, row);
-        chiselMode = false;
+        MoveResult r = game.mallet(col, row);
+        malletMode = false;
         for (int i = 0; i < Board.CELLS; i++) if ((r.clearedMask() >>> i & 1) != 0) clearAt[i] = .02f + MathUtils.random(.1f);
-        sfx.play("chisel");
+        sfx.play("mallet");
         platform.haptic(Platform.Haptic.BIG);
         effects.ring(cellX(col), cellY(row), world.theme().gem, 2.4f);
         shake = .5f;
-        listener.chiselled(r);
+        listener.struck(r);
     }
 
     /** Animates a removal that did not come from a move, and shows the hand dealt with it. */
@@ -467,7 +467,7 @@ public final class BoardView {
 
         BlockBatch b = world.beginBlocks();
         float pulse = .5f + .5f * MathUtils.sin(time * 9);
-        long aimed = chiselMode && chiselDown && valid ? GameSession.chiselMask(col, row) : 0;
+        long aimed = malletMode && malletDown && valid ? GameSession.malletMask(col, row) : 0;
         for (int i = 0; i < Board.CELLS; i++) {
             if (color[i] < 0) continue;
             float glow = 0, scale = 1, lift = 0;
@@ -478,7 +478,7 @@ public final class BoardView {
             if ((aimed >>> i & 1) != 0) {
                 glow = .35f + .25f * pulse;
                 lift = .1f;
-            } else if (chiselMode) lift = reduceMotion ? 0 : .015f * MathUtils.sin(time * 7 + i);
+            } else if (malletMode) lift = reduceMotion ? 0 : .015f * MathUtils.sin(time * 7 + i);
             if (clearAt[i] >= 0) {
                 float k = MathUtils.clamp(1 - clearAt[i] / .16f, 0, 1);
                 glow = Math.max(glow, k * .9f);

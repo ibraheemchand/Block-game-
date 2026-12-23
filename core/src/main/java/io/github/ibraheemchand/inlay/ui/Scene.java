@@ -104,10 +104,13 @@ public abstract class Scene {
 
     /** Call once the panel has its content. */
     protected void present(Table panel) {
-        panel.pack();
+        // Wrapped text only knows its height once it has its width, so settle in a few passes.
         panel.setWidth(Math.min(ui.column(), 920));
-        panel.invalidateHierarchy();
-        panel.setHeight(panel.getPrefHeight());
+        for (int i = 0; i < 3; i++) {
+            panel.invalidate();
+            panel.validate();
+            panel.setHeight(panel.getPrefHeight());
+        }
         panel.setPosition(Math.round((ui.width() - panel.getWidth()) / 2), Math.round((ui.height() - panel.getHeight()) / 2));
         panel.setOrigin(Align.center);
         dialog.getColor().a = 0;

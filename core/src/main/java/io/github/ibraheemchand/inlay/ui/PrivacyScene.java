@@ -6,7 +6,7 @@ import io.github.ibraheemchand.inlay.InlayGame;
 /** Plain-language summary of PRIVACY_POLICY.md. Keep the two in step. */
 public final class PrivacyScene extends Scene {
     private static final String[][] TEXT = {
-        {"What stays on your phone", "Scores, progress, settings and unfinished games are stored only on this device. There is no account and we run no server."},
+        {"What stays on your phone", "Scores, progress, settings and unfinished games are stored only on this device. There is no account and we run no server. If Android backup is on, Google keeps a copy with your other app backups."},
         {"Ads", "Inlay shows ads through Google AdMob. To do that, Google may process your device’s advertising ID, IP address, approximate location derived from it, and ad interactions."},
         {"Your choice", "Where the law requires it, you are asked before personalised ads are used, and you can change the answer in Settings. You can also delete your advertising ID in Android’s settings."},
         {"Playing offline", "Everything in the game works without a connection. Ads are never needed to play."},

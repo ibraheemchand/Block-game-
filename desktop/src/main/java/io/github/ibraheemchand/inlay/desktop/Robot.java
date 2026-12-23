@@ -51,6 +51,7 @@ abstract class Robot extends ApplicationAdapter {
     final InlayGame game = new InlayGame(ads);
     private final Vector3 v = new Vector3();
     private boolean started;
+    static int samples = 4;
     String out = "shots";
 
     static void clean(File f) {
@@ -85,10 +86,20 @@ abstract class Robot extends ApplicationAdapter {
 
     @Override public void resize(int w, int h) { game.resize(w, h); }
 
-    void run(float seconds) { for (int i = Math.round(seconds * 60); i > 0; i--) game.render(); }
+    /** Draws every 15th frame and the last one; the clock and the rules see all of them. */
+    void run(float seconds) { for (int i = Math.max(1, Math.round(seconds * 60)); i > 0; i--) frame(i % 15 == 1); }
+
+    private void frame(boolean draw) {
+        game.skipDrawing = !draw;
+        game.render();
+        game.skipDrawing = false;
+    }
 
     void shot(String name) {
         Pixmap p = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
+        // The window ignores alpha, so the picture has to as well.
+        var px = p.getPixels();
+        for (int i = 3; i < px.capacity(); i += 4) px.put(i, (byte) 255);
         PixmapIO.writePNG(new FileHandle(out + "/" + name + ".png"), p, 1, true);
         p.dispose();
     }
@@ -141,7 +152,7 @@ abstract class Robot extends ApplicationAdapter {
         for (int i = 1; i <= n; i++) {
             float k = i / (float) n;
             Gdx.input.getInputProcessor().touchDragged(Math.round(MathUtils.lerp(v.x, x, k)), Math.round(MathUtils.lerp(v.y, y, k)), 0);
-            game.render();
+            frame(i == n);
         }
     }
 
@@ -161,7 +172,7 @@ abstract class Robot extends ApplicationAdapter {
         hover(slot, c, r, .2f);
         run(.1f);
         release(slot, c, r);
-        game.render();
+        frame(false);
         if (s.piecesPlaced() != before + 1) throw new AssertionError("drag did not place piece " + slot + " at " + c + "," + r);
         if (s.board().occupied() != expected) throw new AssertionError("piece landed on the wrong cells");
     }

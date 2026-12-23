@@ -17,12 +17,10 @@ public final class DesktopLauncher {
         Lwjgl3ApplicationConfiguration c = new Lwjgl3ApplicationConfiguration();
         c.setTitle("Inlay");
         c.setWindowedMode(w, h);
-        c.setDecorated(args(app));
-        c.setBackBufferConfig(8, 8, 8, 8, 24, 0, 4);
+        c.setDecorated(app instanceof InlayGame);
+        c.setBackBufferConfig(8, 8, 8, 8, 24, 0, app instanceof InlayGame ? 4 : Robot.samples);
         c.setPreferencesConfig(prefs, Files.FileType.Local);
         c.disableAudio(System.getenv("NO_AUDIO") != null);
         new Lwjgl3Application(app, c);
     }
-
-    private static boolean args(ApplicationListener app) { return app instanceof InlayGame; }
 }

@@ -1,5 +1,6 @@
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
+    plugins { id 'com.android.application' version agpVersion }
 }
 dependencyResolutionManagement {
     repositories { mavenCentral()

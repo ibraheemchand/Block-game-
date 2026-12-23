@@ -10,11 +10,6 @@ dependencies {
     implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
 }
 run { workingDir = rootProject.projectDir }
-tasks.register('look', JavaExec) {
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'io.github.ibraheemchand.inlay.desktop.LookTest'
-    workingDir = rootProject.projectDir
-}
 // Needs a display: xvfb-run -a -s "-screen 0 1600x2600x24" gradle :desktop:uiTest [-Psize=540x960]
 tasks.register('uiTest', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath

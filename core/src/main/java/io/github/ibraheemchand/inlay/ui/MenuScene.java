@@ -1,6 +1,7 @@
 package io.github.ibraheemchand.inlay.ui;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -11,6 +12,9 @@ import io.github.ibraheemchand.inlay.engine.DailyReward;
 import io.github.ibraheemchand.inlay.engine.GameMode;
 import io.github.ibraheemchand.inlay.engine.GameSession;
 import io.github.ibraheemchand.inlay.engine.Progression;
+import io.github.ibraheemchand.inlay.engine.Rng;
+import io.github.ibraheemchand.inlay.engine.Shape;
+import io.github.ibraheemchand.inlay.engine.Shapes;
 import io.github.ibraheemchand.inlay.gfx.BlockBatch;
 import io.github.ibraheemchand.inlay.gfx.QuadBatch;
 import io.github.ibraheemchand.inlay.gfx.Theme;
@@ -33,6 +37,38 @@ public final class MenuScene extends Scene {
 
     private float time;
     private float logoY;
+    private final Color tint = new Color();
+    private float width;
+    private int rows = 7;
+    /** Colour per cell of the title board, -1 where empty. */
+    private int[][] cells = {};
+
+    /** Sets the word in the middle and lays loose pieces around it, denser towards the bottom. */
+    private void compose() {
+        int cols = COLS + 2;
+        cells = new int[rows][cols];
+        for (int[] r : cells) java.util.Arrays.fill(r, -1);
+        int top = (rows - LOGO.length) / 2;
+        for (int r = 0; r < LOGO.length; r++) {
+            for (int c = 0; c < COLS; c++) if (LOGO[r].charAt(c) != '.') cells[top + r][c + 1] = TINT[LOGO[r].charAt(c) - '0'];
+        }
+        Rng rng = new Rng(29);
+        for (int i = 0; i < 900; i++) {
+            Shape s = Shapes.ALL.get(rng.nextInt(Shapes.ALL.size()));
+            int c = rng.nextInt(cols - s.width + 1), r = rng.nextInt(Math.max(1, rows - s.height + 1));
+            boolean above = r + s.height < top, below = r > top + LOGO.length;
+            if (!above && !below) continue;
+            // Chance falls with the distance from the nearer edge.
+            float edge = above ? r / (float) top : (rows - r - s.height) / (float) top;
+            if (rng.nextDouble() < edge * 1.25) continue;
+            boolean free = true;
+            for (int k = 0; k < s.size; k++) free &= cells[r + s.row(k)][c + s.col(k)] < 0;
+            if (!free) continue;
+            int color = rng.nextInt(7);
+            for (int k = 0; k < s.size; k++) cells[r + s.row(k)][c + s.col(k)] = color;
+        }
+    }
+
 
     public MenuScene(InlayGame game, boolean intro) {
         super(game);
@@ -129,6 +165,11 @@ public final class MenuScene extends Scene {
         float freeTop = ui.height() - ui.safeTop - 40 - 136;
         float freeBottom = ui.safeBottom + 44 + 170 + 16 + 228 + 24 + 214;
         logoY = ((freeTop + freeBottom) / 2 / ui.height() - .5f);
+        width = Math.max(COLS + 4.8f, 34f * ui.width() / ui.height());
+        // As many whole rows as fit, always odd so that the word stays centred.
+        float units = (freeTop - freeBottom) / ui.width() * width - 3.2f;
+        rows = MathUtils.clamp((int) units / 2 * 2 + 1, 7, 23);
+        compose();
     }
 
     private Table mode(String icon, String title, String sub, Runnable go) {
@@ -165,8 +206,8 @@ public final class MenuScene extends Scene {
             Table c = new Table();
             c.setBackground(now ? ui.accentCard() : ui.card());
             var ink = now ? t.onAccent : t.ink;
-            c.add(ui.icon(taken ? "check" : r.chisels() > 0 ? "chisel" : "star", 58, taken ? t.dim : ink)).size(58).row();
-            c.add(ui.label(r.chisels() > 0 ? "×" + r.chisels() : "+" + r.xp() + " XP", Ui.Type.SMALL, taken ? t.dim : ink)).padTop(6);
+            c.add(ui.icon(taken ? "check" : r.mallets() > 0 ? "mallet" : "star", 58, taken ? t.dim : ink)).size(58).row();
+            c.add(ui.label(r.mallets() > 0 ? "×" + r.mallets() : "+" + r.xp() + " XP", Ui.Type.SMALL, taken ? t.dim : ink)).padTop(6);
             boolean last = i == DailyReward.DAYS - 1;
             if (i == 4) grid.row();
             grid.add(c).growX().uniformX().height(168).pad(8).colspan(last ? 2 : 1);
@@ -191,38 +232,42 @@ public final class MenuScene extends Scene {
         float before = time;
         time += dt;
         for (int c = 0; c < COLS; c++) {
-            float land = landing(c, 4);
+            float land = landing(c, rows / 2);
             if (before < land && time >= land && c % 3 == 0) game.sfx.play("pick", .45f, .85f + c * .025f);
         }
     }
 
-    private static float landing(int col, int row) { return .25f + col * .035f + (4 - row) * .05f; }
+    private float landing(int col, int row) { return .2f + col * .03f + (rows - row) * .028f; }
 
     @Override public void draw3d(World w) {
-        float width = Math.max(COLS + 4.8f, 34f * Gdx.graphics.getWidth() / Gdx.graphics.getHeight());
         w.frame(width, 0);
         w.frame(width, -logoY * w.viewHeight());
         Theme t = w.theme();
-        float cols = COLS + 2, rows = 7;
+        int cols = COLS + 2;
         w.board(cols, rows, 1, 1);
+        boolean rich = !game.lowQuality();
+        int top = (rows - LOGO.length) / 2;
         for (int pass = 0; pass < 3; pass++) {
+            if (pass == 2 && (t.halo == 0 || !rich)) break;
             BlockBatch b = pass == 1 ? w.beginBlocks() : null;
-            for (int r = 0; r < 5; r++) {
-                for (int c = 0; c < COLS; c++) {
-                    char ch = LOGO[r].charAt(c);
-                    if (ch == '.') continue;
-                    float x = c - (COLS - 1) / 2f, y = 2 - r;
-                    float k = MathUtils.clamp(1 - (landing(c, r) + .34f - time) / .34f, 0, 1);
-                    float z = (1 - Interpolation.bounceOut.apply(k)) * 7;
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    int ch = cells[r][c];
+                    if (ch < 0) continue;
+                    float k = MathUtils.clamp((time - landing(c, r)) / .34f, 0, 1);
                     if (k <= 0) continue;
+                    float x = c - (cols - 1) / 2f, y = (rows - 1) / 2f - r;
+                    float z = (1 - Interpolation.bounceOut.apply(k)) * 7;
+                    boolean word = r >= top && r < top + LOGO.length;
                     // A slow ripple runs through the letters every few seconds.
-                    float wave = (time % 6) * 9 - 8 - c - r * .5f;
-                    float up = game.profile.reduceMotion ? 0 : (float) Math.exp(-wave * wave * .35f);
-                    z += up * .45f;
-                    var color = t.blocks[TINT[ch - '0']];
+                    float wave = time % 6 * 9 - 8 - c - (r - top) * .5f;
+                    float up = !word || game.profile.reduceMotion ? 0 : (float) Math.exp(-wave * wave * .35f);
+                    z += up * .45f + (word ? .10f : 0);
+                    // Loose pieces sink into the board's own colour so that the word stands out.
+                    var color = word ? t.blocks[ch] : tint.set(t.blocks[ch]).lerp(t.board(), .62f);
                     if (pass == 0) w.blockShadow(x, y, z, 1, 1);
                     else if (pass == 1) b.add(x, y, .21f + z, 1, color, up * .10f, 0, c * w.texScale() + ch * .3f, -r * w.texScale());
-                    else if (t.halo > 0) w.quads.add(QuadBatch.GLOW, x, y, .4f + z, 2.8f, 2.8f, color.r, color.g, color.b, t.halo * (.24f + up * .2f));
+                    else w.quads.add(QuadBatch.GLOW, x, y, .4f + z, 2.8f, 2.8f, color.r, color.g, color.b, t.halo * (word ? .24f + up * .2f : .07f));
                 }
             }
             if (pass == 0) w.flushShadows(); else if (pass == 1) w.endBlocks(); else w.flushLight(false);

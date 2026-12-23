@@ -37,7 +37,7 @@ public final class Ui implements Disposable {
     private static final String CHARS = FreeTypeFontGenerator.DEFAULT_CHARS + "–—’•×…";
     private static final List<String> ICONS = List.of("play", "pause", "settings", "trophy", "chart", "palette",
             "calendar", "gift", "lock", "back", "sound", "music", "haptic", "restart", "home", "star", "check", "timer",
-            "chisel", "info", "gem", "shield", "close", "sparkles", "flame", "infinity", "help", "gauge", "eye", "ad",
+            "mallet", "info", "gem", "shield", "close", "sparkles", "flame", "infinity", "help", "gauge", "eye", "ad",
             "crown", "grid");
 
     public enum Type {

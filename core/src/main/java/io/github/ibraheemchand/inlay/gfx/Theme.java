@@ -107,6 +107,9 @@ public final class Theme {
         return t;
     }
 
+    /** Main colour of the board. */
+    public Color board() { return slab; }
+
     /** Colour that covers the screen between scenes. */
     public Color cover() { return backOuter; }
 

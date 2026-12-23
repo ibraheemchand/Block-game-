@@ -82,7 +82,7 @@ public final class TutorialScene extends PlayScene implements PlayScene.Tutorial
         d.add(ui.label("Good to know", Ui.Type.TITLE)).padBottom(20).row();
         fact(d, "shield", "Always fair", "Every hand of three can be placed in full when it is dealt.");
         fact(d, "flame", "Streaks", "Clear again within three moves and each clear is worth more.");
-        fact(d, "chisel", "Chisel", "Removes a 3×3 area. You earn more by playing.");
+        fact(d, "mallet", "Mallet", "Removes a 3×3 area. You earn more by playing.");
         d.add(ui.button("Start playing", "play", true, this::finish)).growX().height(148).padTop(36);
         present(d);
     }

@@ -14,10 +14,11 @@ import java.io.File;
 public final class UiTest extends Robot {
     public static void main(String[] a) {
         String[] size = System.getProperty("size", "540x1170").split("x");
-        clean(new File("build/prefs-test"));
+        clean(new File("build/prefs-" + System.getProperty("size")));
+        samples = 0; // smoothing costs most of the time on a software renderer
         UiTest t = new UiTest();
         t.out = "shots/" + System.getProperty("size", "540x1170");
-        DesktopLauncher.start(t, Integer.parseInt(size[0]), Integer.parseInt(size[1]), "build/prefs-test/");
+        DesktopLauncher.start(t, Integer.parseInt(size[0]), Integer.parseInt(size[1]), "build/prefs-" + System.getProperty("size") + "/");
     }
 
     private void home() {
@@ -76,21 +77,21 @@ public final class UiTest extends Robot {
         tap("Continue");
         check(SaveCodec.encode(play().session()).equals(kept), "the run resumes exactly");
 
-        // Chisel
-        int chisels = game.profile.chisels;
+        // Mallet
+        int mallets = game.profile.mallets;
         autoplay(2, 2, .1f);
         run(.5f);
         long filled = play().session().board().filledCount();
-        toggleChisel();
-        shot("08-chisel");
+        toggleMallet();
+        shot("08-mallet");
         int[] cell = filledCell();
         tapCell(cell[0], cell[1]);
-        check(game.profile.chisels == chisels - 1 && play().session().board().filledCount() < filled, "the chisel removes blocks and is used up");
+        check(game.profile.mallets == mallets - 1 && play().session().board().filledCount() < filled, "the mallet removes blocks and is used up");
 
         // Play badly until stuck, then every way out
         ads.rewarded = true;
         ads.earns = false;
-        game.profile.chisels = 0;
+        game.profile.mallets = 0;
         autoplay(2000, 60, .02f);
         run(2);
         check(visible("No piece fits"), "a stuck run offers a second chance");
@@ -109,10 +110,10 @@ public final class UiTest extends Robot {
         tap("Play again");
         check(play().session().score() == 0, "play again starts fresh");
         ads.rewarded = false;
-        game.profile.chisels = 0;
+        game.profile.mallets = 0;
         autoplay(2000, 60, .02f);
         run(4);
-        check(visible("Run complete") || visible("New best"), "without ads or chisels the results come directly");
+        check(visible("Run complete") || visible("New best"), "without ads or mallets the results come directly");
         tap("Home");
         check(ads.interstitialsShown == 0, "no interstitial during the first games");
 
@@ -216,10 +217,10 @@ public final class UiTest extends Robot {
         tapAt(p.x, com.badlogic.gdx.Gdx.graphics.getHeight() - p.y);
     }
 
-    private void toggleChisel() {
+    private void toggleMallet() {
         float s = com.badlogic.gdx.Gdx.graphics.getWidth() / game.ui.width();
         tapAt((game.ui.width() - (game.ui.width() - game.ui.column()) / 2 - 58) * s, (game.ui.safeTop + 36 + 58) * s);
-        check(play().view().chiselMode(), "the chisel button arms the chisel");
+        check(play().view().malletMode(), "the mallet button arms the mallet");
     }
 
     private void tapGift() {
