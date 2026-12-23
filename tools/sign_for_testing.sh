@@ -10,3 +10,4 @@ DIR=android/build/outputs/apk/release
 "$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks "$KEY" --ks-pass pass:android \
   --out "$DIR/slabwork-release-testsigned.apk" "$DIR/android-release-unsigned.apk"
 echo "$DIR/slabwork-release-testsigned.apk"
+sha256sum "$DIR/android-release-unsigned.apk"
