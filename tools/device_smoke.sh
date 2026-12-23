@@ -14,12 +14,19 @@ network() {
   sleep 3
   if adb shell ping -c 1 -W 2 8.8.8.8 | grep -q "1 received"; then echo "network: on"; else echo "network: off"; fi
 }
-picture() { # file: fails when the screen is blank
-  adb exec-out screencap -p > "$1"
-  if command -v identify > /dev/null; then
-    n=$(identify -format %k "$1"); echo "$1: $n colours"
-    [ "$n" -gt 2000 ] || { echo "BLANK SCREEN"; exit 1; }
-  fi
+picture() { # file: fails when the screen is blank, or cannot be read in three tries
+  for try in 1 2 3; do
+    # Saved on the device first: streaming the picture through adb sometimes corrupts it.
+    adb shell screencap -p /data/local/tmp/shot.png && adb pull /data/local/tmp/shot.png "$1" > /dev/null
+    command -v identify > /dev/null || return 0
+    if n=$(identify -format %k "$1"); then
+      echo "$1: $n colours"
+      [ "$n" -gt 2000 ] || { echo "BLANK SCREEN"; exit 1; }
+      return 0
+    fi
+    echo "$1: unreadable, try $try"; sleep 1
+  done
+  echo "NO PICTURE"; exit 1
 }
 SIZE=$(adb shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')
 W=${SIZE%x*}; H=${SIZE#*x}
@@ -30,7 +37,8 @@ check() {
   mkdir -p "$OUT"
   echo "== $3: $APK"
   adb install -r "$APK"
-  if network disable | tee /dev/stderr | grep -q "network: on" && [ -z "$ALLOW_ONLINE" ]; then
+  state=$(network disable); echo "$state"
+  if echo "$state" | grep -q "network: on" && [ -z "$ALLOW_ONLINE" ]; then
     echo "The device is still online, so the offline start would prove nothing."; exit 1
   fi
   adb logcat -c
