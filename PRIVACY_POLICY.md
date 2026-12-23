@@ -1,9 +1,9 @@
 # Privacy policy for Slabwork
 
 Effective date: **[DATE OF PUBLICATION]**
-Developer: **[YOUR NAME OR COMPANY]** · Contact: **[YOUR CONTACT EMAIL]**
+Developer: **[YOUR NAME OR COMPANY]** · Contact: chandco.studio@gmail.com
 
-*Draft. Fill in the three fields above, have it reviewed if you can, and host it at a public web
+*Draft. Fill in the two fields in brackets above, have it reviewed if you can, and host it at a public web
 address before submitting to Google Play.*
 
 ## What the game stores

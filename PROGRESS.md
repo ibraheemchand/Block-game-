@@ -37,8 +37,9 @@ in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Not verified
 
-- **No real phone.** Frame rate, heat, touch feel and vibration are unknown. The 60 FPS target is unmeasured.
-- **Nobody has listened to the sound.**
+- **One real phone only.** The owner installed the release APK and reported that it works fine (model not
+  recorded). Frame rate and heat are unmeasured, and no low-end phone has been tried.
+- **Sound quality.** The owner did not mention it; no detailed listening check is recorded.
 - **No ad has ever been seen loading.** In the emulator runs every consent request failed for lack of a
   connection, and the network did not demonstrably come back afterwards (the ping check read "off"
   both times). That shows the game runs without ads, not that ads work.

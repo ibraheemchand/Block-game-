@@ -13,8 +13,8 @@ shot() { # number source background ink caption
     -font $F/outfit-extrabold.ttf -pointsize 78 -fill "$4" -interline-spacing -8 -gravity north -annotate +0+66 "$5" \
     -alpha off -strip -quality 92 "store/screenshots/$1.jpg"
 }
-shot 1 wood-clear    '#C98B45' '#2A1808' 'Grain you can
-almost feel' &
+shot 1 wood-clear    '#C98B45' '#2A1808' 'Fill a row.
+Clear the board.' &
 shot 2 crystal-hold  '#8FE3F5' '#0E1C40' 'Every hand fits.
 Always. Checked.' &
 shot 3 marble-play   '#2F6B5B' '#FBF8F2' 'Five materials
